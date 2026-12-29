@@ -1,0 +1,36 @@
+AllaySMP (Paper 26.3, Java 25)
+
+JAR BAUEN
+A) Am PC: JDK 25 und Maven installieren, im Ordner: mvn package
+   -> target/AllaySMP.jar
+B) Ohne Installation: neues GitHub-Repository, Inhalt dieses Ordners hochladen
+   (auch den Ordner .github), Tab "Actions" -> fertigen Lauf öffnen -> AllaySMP herunterladen.
+Dann die jar in den Ordner plugins/ legen und den Server neu starten.
+
+RESOURCEPACK (eigenes Herz)
+AllayHerz-Resourcepack.zip bei den Spielern aktivieren (oder als Server-Resourcepack),
+dann in plugins/AllaySMP/config.yml resourcepack-herz: true setzen und neu starten.
+
+BEFEHLE (nur OP)
+/allay altar                 Altar dort bauen, wo du stehst (ersetzt 3x3 Bodenblöcke)
+/allay event start [teil]    helm, chest, legs, boots, sword (ohne Angabe zufällig)
+/allay event stop
+/allay give <Name> [teil]
+/allay revive <Name>
+/allay status
+/allay macereset
+Auch möglich: Als Admin ein Allay-Teil nah am Altar droppen -> Event startet.
+
+WIEDERBELEBEN
+Kopf OBEN auf einen Commandblock setzen. Als OP dabei schleichen.
+
+GRENZEN
+Die Mace-Sperre gilt nur für Crafting nach der Installation (nicht Kreativ, /give oder vorhandene Maces).
+Kopf per /clear oder Kreativmodus gelöscht: kein automatischer Perma-Bann.
+
+NEU
+/allay projektstart [Name]   Allay-Herzblock (ohne OP platzierbar)
+/allay pickaxe [Name]        Allay-Spitzhacke (Linksklick baut den Herzblock ab)
+/allay charakter <zufall|blitz|feuer|eis|wind|schatten|natur> [Name]
+/allay fortschritt           (für alle Spieler)
+/allay finale start|stop     Vorher Altar bauen, er ist die Mitte
