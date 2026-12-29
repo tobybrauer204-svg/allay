@@ -20,6 +20,10 @@ public class CombatListener implements Listener {
     private final Map<UUID, Long> until = new HashMap<>();
     CombatListener(AllayPlugin plugin) { this.plugin = plugin; }
 
+    long millisLeft(Player p) {
+        return Math.max(0, until.getOrDefault(p.getUniqueId(), 0L) - System.currentTimeMillis());
+    }
+
     private boolean inCombat(Player p) {
         return until.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis();
     }

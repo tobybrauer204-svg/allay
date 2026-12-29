@@ -30,7 +30,8 @@ public class AllayPlugin extends JavaPlugin {
         data = YamlConfiguration.loadConfiguration(file);
         var pm = getServer().getPluginManager();
         pm.registerEvents(new HeadListener(this), this);
-        pm.registerEvents(new CombatListener(this), this);
+        CombatListener combat = new CombatListener(this);
+        pm.registerEvents(combat, this);
         Gear gear = new Gear(this);
         pm.registerEvents(gear, this);
         altarEvent = new AltarEvent(this);
@@ -46,15 +47,29 @@ public class AllayPlugin extends JavaPlugin {
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
                 gear.tick(p);
-                p.sendActionBar(heart());
             }
         }, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player p : Bukkit.getOnlinePlayers()) p.sendActionBar(hud(combat.millisLeft(p)));
+        }, 5L, 5L);
     }
 
-    Component heart() {
-        if (getConfig().getBoolean("resourcepack-herz"))
-            return Component.text("\uE000").font(Key.key("allay", "hud")).color(NamedTextColor.WHITE);
-        return Component.text("❤", NamedTextColor.AQUA);
+    // Herz, und im Kampf darueber der Countdown
+    Component hud(long millis) {
+        boolean pack = getConfig().getBoolean("resourcepack-herz");
+        if (!pack) {
+            Component heart = Component.text("\u2764", NamedTextColor.AQUA);
+            return millis > 0 ? heart.append(Component.text(" " + (millis / 1000 + 1) + "s", NamedTextColor.RED)) : heart;
+        }
+        String text = "\uE000";
+        if (millis > 0) {
+            double total = Math.max(1, getConfig().getInt("combat-sekunden", 15)) * 1000.0;
+            int step = (int) Math.min(10, Math.ceil(millis / total * 10));
+            text = String.valueOf((char) (0xE001 + step)) + "\uF801\uE000\uF802";
+        }
+        // ohne Schatten, damit die Pixel sauber bleiben
+        return Component.text(text).font(Key.key("allay", "hud")).color(NamedTextColor.WHITE)
+                .shadowColor(net.kyori.adventure.text.format.ShadowColor.none());
     }
 
     // Status: null = lebt, DEAD = wiederbelebbar, PERMA = für immer gebannt

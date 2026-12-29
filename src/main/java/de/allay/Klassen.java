@@ -28,11 +28,11 @@ public class Klassen implements Listener {
     void paper(Player p, String klasse) {
         ItemStack item = new ItemStack(Material.PAPER);
         var meta = item.getItemMeta();
-        meta.displayName(Component.text("Charakter: " + klasse.toUpperCase(), NamedTextColor.GOLD));
+        meta.displayName(Component.text("Artefakt: " + klasse.toUpperCase(), NamedTextColor.GOLD));
         meta.lore(List.of(Component.text("Rechtsklick, um dieser Charakter zu werden"),
                 Component.text("Angriff: " + need(false) + " Spieler töten und wiederbeleben"),
                 Component.text("Ultimate: " + need(true) + " Spieler töten und wiederbeleben")));
-        meta.setEnchantmentGlintOverride(true);
+        meta.setItemModel(new org.bukkit.NamespacedKey("allay", "artefakt_" + klasse));
         meta.getPersistentDataContainer().set(plugin.gearKey, PersistentDataType.STRING, "zettel:" + klasse);
         item.setItemMeta(meta);
         p.getInventory().addItem(item).values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
@@ -72,7 +72,8 @@ public class Klassen implements Listener {
     void give(Player p, String klasse) {
         ItemStack item = new ItemStack(Material.AMETHYST_SHARD);
         var meta = item.getItemMeta();
-        meta.displayName(Component.text("Kristall: " + klasse.toUpperCase(), NamedTextColor.LIGHT_PURPLE));
+        meta.displayName(Component.text("Macht: " + klasse.toUpperCase(), NamedTextColor.LIGHT_PURPLE));
+        meta.setItemModel(new org.bukkit.NamespacedKey("allay", "artefakt_" + klasse));
         meta.lore(List.of(Component.text("Rechtsklick: Angriff"), Component.text("Schleichen + Rechtsklick: Ultimate")));
         meta.getPersistentDataContainer().set(plugin.gearKey, PersistentDataType.STRING, "klasse:" + klasse);
         item.setItemMeta(meta);
@@ -106,7 +107,7 @@ public class Klassen implements Listener {
         String k = id.substring(7);
         // Nur der eigene Kristall funktioniert
         if (!k.equals(plugin.data.getString("klasse." + p.getUniqueId()))) {
-            p.sendMessage("Das ist nicht dein Kristall.");
+            p.sendMessage("Das ist nicht dein Artefakt.");
             return;
         }
         boolean ult = p.isSneaking();

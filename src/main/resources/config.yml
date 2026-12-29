@@ -1,5 +1,5 @@
 # true, wenn die Spieler das Resourcepack nutzen (zeigt das eigene Allay-Herz)
-resourcepack-herz: false
+resourcepack-herz: true
 combat-sekunden: 15
 blockierte-befehle-im-kampf: [spawn, home, tpa, tpaccept, warp, back, rtp]
 dash-cooldown-sekunden: 15

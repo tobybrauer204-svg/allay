@@ -1,5 +1,6 @@
 package de.allay;
 
+import org.bukkit.NamespacedKey;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,21 @@ public class Gear implements Listener {
         meta.lore(List.of(Component.text(ability, NamedTextColor.GRAY)));
         meta.setUnbreakable(true);
         meta.addEnchant(ench, level, true);
+        meta.setEnchantmentGlintOverride(false);
+        meta.setItemModel(new NamespacedKey("allay", id));
+        EquipmentSlot slot = switch (id) {
+            case "helm" -> EquipmentSlot.HEAD;
+            case "chest" -> EquipmentSlot.CHEST;
+            case "legs" -> EquipmentSlot.LEGS;
+            case "boots" -> EquipmentSlot.FEET;
+            default -> null;
+        };
+        if (slot != null) {
+            var equippable = meta.getEquippable();
+            equippable.setSlot(slot);
+            equippable.setModel(new NamespacedKey("allay", "allay"));
+            meta.setEquippable(equippable);
+        }
         meta.getPersistentDataContainer().set(plugin.gearKey, PersistentDataType.STRING, id);
         item.setItemMeta(meta);
         return item;
@@ -43,11 +59,11 @@ public class Gear implements Listener {
 
     static List<ItemStack> all(AllayPlugin p) {
         return List.of(
-            make(p, Material.GOLDEN_HELMET, "helm", "Allay-Helm", "Nachtsicht", Enchantment.PROTECTION, 4),
-            make(p, Material.GOLDEN_CHESTPLATE, "chest", "Allay-Brustplatte", "Absorption (extra Herzen)", Enchantment.PROTECTION, 4),
-            make(p, Material.GOLDEN_LEGGINGS, "legs", "Allay-Hose", "Schnelligkeit", Enchantment.PROTECTION, 4),
-            make(p, Material.GOLDEN_BOOTS, "boots", "Allay-Stiefel", "Kein Fallschaden", Enchantment.PROTECTION, 4),
-            make(p, Material.GOLDEN_SWORD, "sword", "Allay-Schwert", "Rechtsklick: Allay-Flug nach vorne", Enchantment.SHARPNESS, 5));
+            make(p, Material.NETHERITE_HELMET, "helm", "Allay-Helm", "Nachtsicht", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_CHESTPLATE, "chest", "Allay-Brustplatte", "Absorption (extra Herzen)", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_LEGGINGS, "legs", "Allay-Hose", "Schnelligkeit", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_BOOTS, "boots", "Allay-Stiefel", "Kein Fallschaden", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_SWORD, "sword", "Allay-Schwert", "Rechtsklick: Allay-Flug nach vorne", Enchantment.SHARPNESS, 5));
     }
 
     private boolean is(ItemStack item, String id) {

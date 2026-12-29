@@ -30,6 +30,8 @@ public class HeartBlock implements Listener {
         var meta = item.getItemMeta();
         meta.setUnbreakable(true);
         meta.addEnchant(Enchantment.EFFICIENCY, 5, true);
+        meta.setEnchantmentGlintOverride(false);
+        meta.setItemModel(new org.bukkit.NamespacedKey("allay", "pickaxe"));
         item.setItemMeta(meta);
         return item;
     }
