@@ -34,3 +34,25 @@ NEU
 /allay charakter <zufall|blitz|feuer|eis|wind|schatten|natur> [Name]
 /allay fortschritt           (für alle Spieler)
 /allay finale start|stop     Vorher Altar bauen, er ist die Mitte
+
+TEAMS (LuckPerms nötig)
+1. /allay team setup          legt die 6 Gruppen mit Recht allay.element.<name> an
+2. /allay team verteilen      verteilt alle Online-Spieler ohne Team
+   /allay team set <Name> <element>
+3. /allay projektstart <Name> startet Woche 1 (und gibt den Herzblock)
+Artefakte kann nur das eigene Team einlösen und benutzen.
+/team wechseln <element>      nach Woche 1, pro Spieler nur 1 Mal
+Falls du das Projekt schon früher gestartet hast: /allay woche neu
+
+WOCHE
+Schatten steht in Woche 1 nicht in der Tabliste, danach automatisch Enthüllung.
+/allay woche neu | beenden    (beenden ist auch gut zum Testen)
+In config.yml einstellbar: tage-bis-reveal, tage-bis-teamwechsel.
+Wer die config.yml schon hat: "team" bei blockierte-befehle-im-kampf ergänzen.
+
+VERSTECKEN
+Einmalig: Ein Account zieht einen komplett schwarzen Skin an, joint neu,
+dann /allay skin <Name>. Danach kann er seinen Skin wieder wechseln.
+/allay verstecken <Name>      schwarzer Skin, nicht im Tab, kein Namensschild
+/allay zeigen <Name>
+Hinweis: Im Chat sieht man den Namen weiterhin.

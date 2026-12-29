@@ -6,6 +6,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.Skull;
@@ -53,6 +55,9 @@ public class HeadListener implements Listener {
         Player p = e.getEntity();
         plugin.setState(p.getUniqueId(), "DEAD");
         e.getDrops().add(head(p.getUniqueId()));
+        Effekte.alle(Sound.ENTITY_WITHER_DEATH, 1.2f);
+        Effekte.wolke(p.getLocation(), Particle.SOUL, 80);
+        Effekte.ring(p.getLocation(), Particle.SOUL_FIRE_FLAME, 1.5);
         if (p.getKiller() != null && !p.getKiller().equals(p)) plugin.klassen.kill(p.getKiller(), p.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (p.isOnline() && plugin.state(p.getUniqueId()) != null)
@@ -86,6 +91,9 @@ public class HeadListener implements Listener {
         switch (e.getCause()) {
             case DEATH, EXPLODE, OUT_OF_WORLD, DESPAWN -> {
                 plugin.setState(id, "PERMA");
+                Effekte.alle(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f);
+                Effekte.wolke(item.getLocation(), Particle.LARGE_SMOKE, 80);
+                Effekte.wolke(item.getLocation(), Particle.LAVA, 30);
                 Bukkit.broadcast(Component.text("Der Kopf von " + Bukkit.getOfflinePlayer(id).getName()
                         + " wurde zerstört. Permanent gebannt!", NamedTextColor.DARK_RED));
             }
@@ -103,6 +111,8 @@ public class HeadListener implements Listener {
                 && "DEAD".equals(plugin.state(id)) && !plugin.finale.running()) {
             plugin.setState(id, null);
             plugin.klassen.revive(e.getPlayer(), id);
+            Effekte.alle(Sound.ITEM_TOTEM_USE, 1f);
+            Effekte.wolke(block.getLocation().add(0.5, 0, 0.5), Particle.TOTEM_OF_UNDYING, 120);
             Bukkit.broadcast(Component.text(Bukkit.getOfflinePlayer(id).getName() + " wurde wiederbelebt!", NamedTextColor.AQUA));
             Bukkit.getScheduler().runTask(plugin, () -> block.setType(Material.AIR));
             return;

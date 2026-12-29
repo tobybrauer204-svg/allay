@@ -20,6 +20,8 @@ public class AllayPlugin extends JavaPlugin {
     Finale finale;
     HeartBlock heartBlock;
     Klassen klassen;
+    Teams teams;
+    Tarnung tarnung;
 
     @Override
     public void onEnable() {
@@ -41,6 +43,13 @@ public class AllayPlugin extends JavaPlugin {
         klassen = new Klassen(this);
         pm.registerEvents(heartBlock, this);
         pm.registerEvents(klassen, this);
+        teams = new Teams(this);
+        tarnung = new Tarnung(this);
+        pm.registerEvents(tarnung, this);
+        getCommand("team").setExecutor(teams);
+        getCommand("team").setTabCompleter(teams);
+        Bukkit.getScheduler().runTaskTimer(this, tarnung::tick, 20L, 20L);
+        Bukkit.getScheduler().runTaskTimer(this, heartBlock::partikel, 20L, 10L);
         var commands = new Commands(this, altarEvent);
         getCommand("allay").setExecutor(commands);
         getCommand("allay").setTabCompleter(commands);

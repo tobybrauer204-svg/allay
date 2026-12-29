@@ -38,7 +38,29 @@ public class Commands implements TabExecutor {
                     else s.sendMessage(event.start(Gear.all(plugin).get(i)));
                 } else return false;
             }
+            case "team" -> {
+                if (a.length == 2 && a[1].equalsIgnoreCase("setup")) s.sendMessage(plugin.teams.einrichten());
+                else if (a.length == 2 && a[1].equalsIgnoreCase("verteilen")) s.sendMessage(plugin.teams.verteilen());
+                else if (a.length == 4 && a[1].equalsIgnoreCase("set") && Klassen.NAMES.contains(a[3].toLowerCase())) {
+                    var ziel = Bukkit.getOfflinePlayerIfCached(a[2]);
+                    s.sendMessage(ziel == null ? "Spieler unbekannt." : plugin.teams.setzen(ziel, a[3].toLowerCase()));
+                } else s.sendMessage("/allay team <setup|verteilen|set <Name> <element>>");
+            }
+            case "verstecken", "zeigen" -> {
+                Player p = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : null;
+                s.sendMessage(p == null ? "Spieler nicht online." : plugin.tarnung.setzen(p, sub.equals("verstecken")));
+            }
+            case "skin" -> {
+                Player p = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : null;
+                s.sendMessage(p == null ? "Spieler nicht online." : plugin.tarnung.skinMerken(p));
+            }
+            case "woche" -> {
+                if (a.length > 1 && a[1].equalsIgnoreCase("beenden")) { plugin.teams.wocheBeenden(); s.sendMessage("Woche 1 ist vorbei."); }
+                else if (a.length > 1 && a[1].equalsIgnoreCase("neu")) { plugin.teams.wocheNeu(); s.sendMessage("Woche 1 beginnt jetzt."); }
+                else s.sendMessage("/allay woche <neu|beenden>");
+            }
             case "projektstart" -> {
+                plugin.teams.projektStarten();
                 Player p = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : s instanceof Player self ? self : null;
                 if (p == null) { s.sendMessage("Spieler nicht online."); return true; }
                 p.getInventory().addItem(plugin.heartBlock.block()).values()
@@ -97,12 +119,18 @@ public class Commands implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command c, String label, String[] a) {
         List<String> options = null;
-        if (a.length == 1) options = List.of("altar", "event", "give", "revive", "status", "macereset", "projektstart", "pickaxe", "charakter", "finale", "fortschritt");
+        if (a.length == 1) options = List.of("altar", "event", "give", "revive", "status", "macereset", "projektstart", "pickaxe", "charakter", "finale", "fortschritt", "team", "verstecken", "zeigen", "skin", "woche");
         if (!s.hasPermission("allay.admin")) options = a.length == 1 ? List.of("fortschritt") : List.of();
         else if (a.length == 2 && (a[0].equalsIgnoreCase("event") || a[0].equalsIgnoreCase("finale"))) options = List.of("start", "stop");
         else if (a.length == 3 && (a[0].equalsIgnoreCase("event") || a[0].equalsIgnoreCase("give"))) options = AltarEvent.PIECES;
         if (s.hasPermission("allay.admin") && a.length == 2 && a[0].equalsIgnoreCase("charakter")) options = Klassen.NAMES;
         if (a.length == 3 && a[0].equalsIgnoreCase("charakter")) return null;
+        if (s.hasPermission("allay.admin") && a[0].equalsIgnoreCase("team")) {
+            if (a.length == 2) options = List.of("setup", "verteilen", "set");
+            if (a.length == 3) return null;
+            if (a.length == 4) options = Klassen.NAMES;
+        }
+        if (s.hasPermission("allay.admin") && a.length == 2 && a[0].equalsIgnoreCase("woche")) options = List.of("neu", "beenden");
         if (options == null) return null;
         return options.stream().filter(o -> o.startsWith(a[a.length - 1].toLowerCase())).toList();
     }

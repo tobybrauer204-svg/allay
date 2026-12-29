@@ -90,6 +90,10 @@ public class Klassen implements Listener {
         if (id != null && id.startsWith("zettel:")) {
             e.setCancelled(true);
             String neu = id.substring(7);
+            if (!plugin.teams.darf(e.getPlayer(), neu)) {
+                e.getPlayer().sendMessage(Component.text("Dieses Artefakt gehört dem Team " + neu.toUpperCase() + ".", NamedTextColor.RED));
+                return;
+            }
             e.getItem().setAmount(e.getItem().getAmount() - 1);
             // alte Kristalle entfernen
             for (ItemStack s : e.getPlayer().getInventory().getContents()) {
@@ -98,6 +102,9 @@ public class Klassen implements Listener {
                 if (old != null && old.startsWith("klasse:")) s.setAmount(0);
             }
             give(e.getPlayer(), neu);
+            Effekte.alle(Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f);
+            Effekte.wolke(e.getPlayer().getLocation(), Particle.TOTEM_OF_UNDYING, 100);
+            Effekte.ring(e.getPlayer().getLocation(), Particle.END_ROD, 2);
             e.getPlayer().sendMessage(Component.text("Du bist jetzt: " + neu.toUpperCase(), NamedTextColor.GOLD));
             return;
         }
@@ -108,6 +115,10 @@ public class Klassen implements Listener {
         // Nur der eigene Kristall funktioniert
         if (!k.equals(plugin.data.getString("klasse." + p.getUniqueId()))) {
             p.sendMessage("Das ist nicht dein Artefakt.");
+            return;
+        }
+        if (!plugin.teams.darf(p, k)) {
+            p.sendMessage(Component.text("Nur Team " + k.toUpperCase() + " kann das benutzen.", NamedTextColor.RED));
             return;
         }
         boolean ult = p.isSneaking();
@@ -124,7 +135,21 @@ public class Klassen implements Listener {
             return;
         }
         cooldown.put(key, now + (ult ? 90_000L : 15_000L));
+        Effekte.wolke(p.getLocation(), partikelVon(k), ult ? 100 : 30);
+        if (ult) Effekte.ring(p.getLocation(), partikelVon(k), 4);
+        p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ALLAY_AMBIENT_WITH_ITEM, 1f, ult ? 0.6f : 1.4f);
         if (ult) ultimate(p, k); else attack(p, k);
+    }
+
+    private Particle partikelVon(String k) {
+        return switch (k) {
+            case "blitz" -> Particle.ELECTRIC_SPARK;
+            case "feuer" -> Particle.FLAME;
+            case "eis" -> Particle.SNOWFLAKE;
+            case "wind" -> Particle.CLOUD;
+            case "schatten" -> Particle.SQUID_INK;
+            default -> Particle.HAPPY_VILLAGER;
+        };
     }
 
     private void attack(Player p, String k) {
