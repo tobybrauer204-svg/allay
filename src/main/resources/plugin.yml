@@ -4,12 +4,15 @@ main: de.allay.AllayPlugin
 api-version: '26.3'
 softdepend: [LuckPerms]
 commands:
+  start:
+    description: Projekt starten
+    usage: "/start [position|liste|abbrechen|reset]"
   team:
     description: Team anzeigen oder einmal wechseln
     usage: "/team wechseln <element>"
   allay:
     description: Allay SMP Verwaltung
-    usage: "/allay <altar|event|finale|charakter|fortschritt|projektstart|pickaxe|give|revive|status|macereset>"
+    usage: "/allay <altar|event|finale|charakter|fortschritt|projektstart|pickaxe|give|revive|status|macereset|menu|team|verstecken|zeigen|skin|woche|vanish|namen|ansage|ritual>"
 permissions:
   allay.element.blitz:
     default: false

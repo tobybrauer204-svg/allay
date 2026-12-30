@@ -22,6 +22,13 @@ public class AllayPlugin extends JavaPlugin {
     Klassen klassen;
     Teams teams;
     Tarnung tarnung;
+    Waffen waffen;
+    Vanish vanish;
+    Mace mace;
+    Ritual ritual;
+    Menu menu;
+    Gear gear;
+    Ruestung ruestung;
 
     @Override
     public void onEnable() {
@@ -34,7 +41,7 @@ public class AllayPlugin extends JavaPlugin {
         pm.registerEvents(new HeadListener(this), this);
         CombatListener combat = new CombatListener(this);
         pm.registerEvents(combat, this);
-        Gear gear = new Gear(this);
+        gear = new Gear(this);
         pm.registerEvents(gear, this);
         altarEvent = new AltarEvent(this);
         pm.registerEvents(altarEvent, this);
@@ -50,14 +57,28 @@ public class AllayPlugin extends JavaPlugin {
         getCommand("team").setTabCompleter(teams);
         Bukkit.getScheduler().runTaskTimer(this, tarnung::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(this, heartBlock::partikel, 20L, 10L);
+        waffen = new Waffen(this);
+        pm.registerEvents(waffen, this);
+        vanish = new Vanish(this);
+        mace = new Mace(this);
+        ritual = new Ritual(this);
+        menu = new Menu(this);
+        for (var l : new org.bukkit.event.Listener[]{vanish, mace, ritual, menu}) pm.registerEvents(l, this);
+        Bukkit.getScheduler().runTaskTimer(this, ritual::tick, 20L, 10L);
+        ruestung = new Ruestung(this);
+        pm.registerEvents(ruestung, this);
+        var start = new Start(this);
+        getCommand("start").setExecutor(start);
+        getCommand("start").setTabCompleter(start);
         var commands = new Commands(this, altarEvent);
         getCommand("allay").setExecutor(commands);
         getCommand("allay").setTabCompleter(commands);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) {
+                ruestung.tick(p);
                 gear.tick(p);
             }
-        }, 20L, 20L);
+        }, 20L, 10L);
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) p.sendActionBar(hud(combat.millisLeft(p)));
         }, 5L, 5L);
@@ -98,5 +119,7 @@ public class AllayPlugin extends JavaPlugin {
     public void onDisable() {
         if (altarEvent != null) altarEvent.stop();
         if (finale != null) finale.stop();
+        if (ritual != null) ritual.herunterfahren();
+        if (ruestung != null) ruestung.herunterfahren();
     }
 }

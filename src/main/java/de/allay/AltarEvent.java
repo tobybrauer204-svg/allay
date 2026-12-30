@@ -58,20 +58,20 @@ public class AltarEvent implements Listener {
         left = Math.max(1, plugin.getConfig().getInt("event-countdown-sekunden", 60));
         int total = left;
         bar = BossBar.bossBar(Component.empty(), 1f, BossBar.Color.BLUE, BossBar.Overlay.PROGRESS);
-        Bukkit.broadcast(Component.text("Allay-Event! Altar bei X " + loc.getBlockX() + " Y " + loc.getBlockY()
-                + " Z " + loc.getBlockZ() + " (" + loc.getWorld().getName() + ")", NamedTextColor.AQUA));
+        Bukkit.broadcast(Msg.p(Component.text("Allay-Event! Altar bei X " + loc.getBlockX() + " Y " + loc.getBlockY()
+                + " Z " + loc.getBlockZ() + " (" + loc.getWorld().getName() + ")", NamedTextColor.AQUA)));
         task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             if (!item.isValid()) { stop(); return; }
             loc.getWorld().spawnParticle(Particle.END_ROD, loc.clone().add(0, 1, 0), 20, 0.3, 0.8, 0.3, 0.02);
             if (left > 0) {
-                bar.name(Component.text("Allay-Item frei in " + left + "s", NamedTextColor.AQUA));
+                bar.name(Msg.p(Component.text("Allay-Item frei in " + left + "s", NamedTextColor.AQUA)));
                 bar.progress((float) left / total);
                 Bukkit.getOnlinePlayers().forEach(p -> p.showBossBar(bar));
                 left--;
             } else if (!item.canPlayerPickup()) {
                 item.setCanPlayerPickup(true);
                 hideBar();
-                Bukkit.broadcast(Component.text("Das Allay-Item ist frei!", NamedTextColor.GOLD));
+                Bukkit.broadcast(Msg.p(Component.text("Das Allay-Item ist frei!", NamedTextColor.GOLD)));
                 loc.getWorld().playSound(loc, Sound.UI_TOAST_CHALLENGE_COMPLETE, 2f, 1f);
             }
         }, 0L, 20L);
@@ -97,7 +97,7 @@ public class AltarEvent implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent e) {
         if (!e.getItem().equals(item)) return;
-        Bukkit.broadcast(Component.text(e.getEntity().getName() + " hat das Allay-Item geholt!", NamedTextColor.GOLD));
+        Bukkit.broadcast(Msg.p(Component.text(e.getEntity().getName() + " hat das Allay-Item geholt!", NamedTextColor.GOLD)));
         end();
     }
 

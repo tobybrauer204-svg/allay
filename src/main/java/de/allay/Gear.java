@@ -10,6 +10,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -59,11 +61,11 @@ public class Gear implements Listener {
 
     static List<ItemStack> all(AllayPlugin p) {
         return List.of(
-            make(p, Material.NETHERITE_HELMET, "helm", "Allay-Helm", "Nachtsicht", Enchantment.PROTECTION, 4),
-            make(p, Material.NETHERITE_CHESTPLATE, "chest", "Allay-Brustplatte", "Absorption (extra Herzen)", Enchantment.PROTECTION, 4),
-            make(p, Material.NETHERITE_LEGGINGS, "legs", "Allay-Hose", "Schnelligkeit", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_HELMET, "helm", "Allay-Helm", "Resistenz III", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_CHESTPLATE, "chest", "Allay-Brustplatte", "20 Herzen", Enchantment.PROTECTION, 4),
+            make(p, Material.NETHERITE_LEGGINGS, "legs", "Allay-Hose", "Speed II", Enchantment.PROTECTION, 4),
             make(p, Material.NETHERITE_BOOTS, "boots", "Allay-Stiefel", "Kein Fallschaden", Enchantment.PROTECTION, 4),
-            make(p, Material.NETHERITE_SWORD, "sword", "Allay-Schwert", "Rechtsklick: Allay-Flug nach vorne", Enchantment.SHARPNESS, 5));
+            make(p, Material.NETHERITE_SWORD, "sword", "Allay-Schwert", "Stärke III | Rechtsklick: Allay-Flug", Enchantment.SHARPNESS, 5));
     }
 
     private boolean is(ItemStack item, String id) {
@@ -72,16 +74,23 @@ public class Gear implements Listener {
     }
 
     void tick(Player p) {
+        // während des Götter-Rituals noch nicht aktiv
+        if (plugin.ruestung.imRitual(p)) return;
         var inv = p.getInventory();
-        if (is(inv.getHelmet(), "helm")) effect(p, PotionEffectType.NIGHT_VISION, 300);
-        if (is(inv.getLeggings(), "legs")) effect(p, PotionEffectType.SPEED, 40);
-        // Absorption nicht jede Sekunde neu, sonst wäre man unsterblich
-        if (is(inv.getChestplate(), "chest") && !p.hasPotionEffect(PotionEffectType.ABSORPTION))
-            effect(p, PotionEffectType.ABSORPTION, 600);
+        if (is(inv.getHelmet(), "helm")) effect(p, PotionEffectType.RESISTANCE, 2);
+        if (is(inv.getLeggings(), "legs")) effect(p, PotionEffectType.SPEED, 1);
+        if (is(inv.getItemInMainHand(), "sword")) effect(p, PotionEffectType.STRENGTH, 2);
+        // Brustplatte: 10 zusätzliche Herzen = 20 insgesamt
+        var leben = p.getAttribute(Attribute.MAX_HEALTH);
+        NamespacedKey key = new NamespacedKey(plugin, "herzen");
+        boolean an = is(inv.getChestplate(), "chest");
+        boolean hat = leben.getModifier(key) != null;
+        if (an && !hat) leben.addModifier(new AttributeModifier(key, 20, AttributeModifier.Operation.ADD_NUMBER));
+        if (!an && hat) leben.removeModifier(key);
     }
 
-    private void effect(Player p, PotionEffectType type, int ticks) {
-        p.addPotionEffect(new PotionEffect(type, ticks, 0, true, false));
+    private void effect(Player p, PotionEffectType type, int stufe) {
+        p.addPotionEffect(new PotionEffect(type, 30, stufe, true, false));
     }
 
     @EventHandler
@@ -103,19 +112,12 @@ public class Gear implements Listener {
         p.playSound(p.getLocation(), Sound.ENTITY_ALLAY_ITEM_THROWN, 1f, 1f);
     }
 
-    // Nur eine Mace auf dem Server
+    // Die einzige Mace kommt aus dem Ritual, Craften ist gesperrt
     @EventHandler(ignoreCancelled = true)
     public void onCraft(CraftItemEvent e) {
         if (e.getRecipe().getResult().getType() != Material.MACE) return;
-        // Nur normaler Linksklick mit leerem Cursor, damit wirklich genau eine entsteht
-        if (plugin.data.getBoolean("mace") || !e.isLeftClick() || e.isShiftClick()
-                || !e.getCursor().getType().isAir()) {
-            e.setCancelled(true);
-            e.getWhoClicked().sendMessage("Es darf nur eine Mace geben (normal linksklicken).");
-            return;
-        }
-        plugin.data.set("mace", true);
-        plugin.save();
+        e.setCancelled(true);
+        e.getWhoClicked().sendMessage(Msg.p("Die Mace gibt es nur durch das Altar-Ritual."));
     }
 
     @EventHandler

@@ -55,13 +55,17 @@ public class HeadListener implements Listener {
         Player p = e.getEntity();
         plugin.setState(p.getUniqueId(), "DEAD");
         e.getDrops().add(head(p.getUniqueId()));
+        Component meldung = Msg.name(plugin, p).append(Component.text(" ist gestorben", NamedTextColor.RED));
+        if (p.getKiller() != null && !p.getKiller().equals(p))
+            meldung = meldung.append(Component.text(" – getötet von ", NamedTextColor.RED)).append(Msg.name(plugin, p.getKiller()));
+        e.deathMessage(Msg.p(meldung));
         Effekte.alle(Sound.ENTITY_WITHER_DEATH, 1.2f);
         Effekte.wolke(p.getLocation(), Particle.SOUL, 80);
         Effekte.ring(p.getLocation(), Particle.SOUL_FIRE_FLAME, 1.5);
         if (p.getKiller() != null && !p.getKiller().equals(p)) plugin.klassen.kill(p.getKiller(), p.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (p.isOnline() && plugin.state(p.getUniqueId()) != null)
-                p.kick(Component.text("Du hast dein Allay-Herz verloren!", NamedTextColor.RED));
+                p.kick(Msg.p(Component.text("Du hast dein Allay-Herz verloren!", NamedTextColor.RED)));
         });
     }
 
@@ -71,7 +75,7 @@ public class HeadListener implements Listener {
         if (state == null) return;
         String msg = state.equals("PERMA") ? "Dein Kopf wurde zerstört. Du bist für immer gebannt."
                 : "Du bist tot. Jemand muss deinen Kopf auf einen Commandblock setzen.";
-        e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, Component.text(msg, NamedTextColor.RED));
+        e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, Msg.p(Component.text(msg, NamedTextColor.RED)));
     }
 
     // Köpfe auf dem Boden despawnen nicht und leuchten
@@ -94,8 +98,8 @@ public class HeadListener implements Listener {
                 Effekte.alle(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f);
                 Effekte.wolke(item.getLocation(), Particle.LARGE_SMOKE, 80);
                 Effekte.wolke(item.getLocation(), Particle.LAVA, 30);
-                Bukkit.broadcast(Component.text("Der Kopf von " + Bukkit.getOfflinePlayer(id).getName()
-                        + " wurde zerstört. Permanent gebannt!", NamedTextColor.DARK_RED));
+                Bukkit.broadcast(Msg.p(Component.text("Der Kopf von " + Bukkit.getOfflinePlayer(id).getName()
+                        + " ist weg. Für immer gebannt!", NamedTextColor.DARK_RED)));
             }
             default -> {}
         }
@@ -113,7 +117,7 @@ public class HeadListener implements Listener {
             plugin.klassen.revive(e.getPlayer(), id);
             Effekte.alle(Sound.ITEM_TOTEM_USE, 1f);
             Effekte.wolke(block.getLocation().add(0.5, 0, 0.5), Particle.TOTEM_OF_UNDYING, 120);
-            Bukkit.broadcast(Component.text(Bukkit.getOfflinePlayer(id).getName() + " wurde wiederbelebt!", NamedTextColor.AQUA));
+            Bukkit.broadcast(Msg.p(Component.text(Bukkit.getOfflinePlayer(id).getName() + " wurde wiederbelebt!", NamedTextColor.AQUA)));
             Bukkit.getScheduler().runTask(plugin, () -> block.setType(Material.AIR));
             return;
         }

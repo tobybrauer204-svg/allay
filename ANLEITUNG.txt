@@ -56,3 +56,40 @@ dann /allay skin <Name>. Danach kann er seinen Skin wieder wechseln.
 /allay verstecken <Name>      schwarzer Skin, nicht im Tab, kein Namensschild
 /allay zeigen <Name>
 Hinweis: Im Chat sieht man den Namen weiterhin.
+
+WAFFEN
+/allay menu          (nur OP) 60 Waffen nach Element, OP-Waffe oben in der Mitte
+Schwerter: Rechtsklick. Bogen/Armbrust: Fähigkeit beim Pfeiltreffer.
+Nur das eigene Element-Team kann die Fähigkeit nutzen (config: waffen-nur-eigenes-team).
+Teammitglieder werden nicht getroffen.
+Resourcepack: AllayResourcepack.zip (Allay + Blades of War 2 von Zerotekz) ersetzt das alte Pack.
+
+NEU
+Alle Meldungen beginnen mit "Allay | ".  /allay ansage <Text> für eigene Durchsagen.
+/allay menu                 Kategorien: Waffen, Rüstung, Commandblock, Artefakte, Mace
+/allay vanish [Name]        unsichtbar (Admins sehen dich noch)
+/allay namen <an|aus>       Namensschilder über den Köpfen (Standard: aus)
+Rüstung: Helm Resistenz III, Brust 20 Herzen, Hose Speed II, Stiefel kein Fallschaden,
+Schwert in der Hand Stärke III.
+
+RITUAL (die einzige Mace)
+/allay ritual bauen         großer Altar (Radius 7) unter dir, ersetzt die Blöcke dort!
+Alle 6 Artefakte auf den Altar werfen (Q). Danach startet die Animation.
+/allay ritual abbrechen     gibt die Artefakte zurück (liegen östlich neben dem Altar)
+/allay macereset            erlaubt die Mace erneut
+Mace: Rechtsklick Sprung + Bodenknall (10 Blöcke), Schleichen+F Element wählen,
+Schleichen+Rechtsklick Ultimate, Treffer = Blitz. Craften ist gesperrt.
+
+PROJEKTSTART
+/start position blitz 100 70 -250     Koordinaten setzen (ohne Zahlen: wo du stehst)
+/start liste                          alle Startpunkte prüfen
+/start                                Countdown, Teleport, Border aus, 1 Artefakt pro Team
+/start abbrechen                      Countdown stoppen
+/start reset                          erlaubt /start erneut
+/start startet auch Woche 1. Den Herzblock gibt es über /allay menu.
+
+GÖTTER-RITUAL
+Alle 4 Allay-Rüstungsteile anziehen: schweben, Einschläge im Radius 10 im Team-Element,
+Aufprall mit Explosion (keine Blockschäden), danach ist die Rüstung aktiv.
+config.yml: ruestung-ritual-cooldown, ruestung-explosion-schaden (0 = kein Schaden)
+Mace, Rüstungsteile und volle Rüstung werden im Chat angesagt.

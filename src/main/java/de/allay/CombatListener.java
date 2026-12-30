@@ -29,7 +29,7 @@ public class CombatListener implements Listener {
     }
 
     private void tag(Player p) {
-        if (!inCombat(p)) p.sendMessage(Component.text("Du bist im Kampf! Nicht ausloggen.", NamedTextColor.RED));
+        if (!inCombat(p)) p.sendMessage(Msg.p(Component.text("Du bist im Kampf! Nicht ausloggen.", NamedTextColor.RED)));
         until.put(p.getUniqueId(), System.currentTimeMillis() + plugin.getConfig().getInt("combat-sekunden") * 1000L);
     }
 
@@ -60,7 +60,7 @@ public class CombatListener implements Listener {
         cmd = cmd.substring(cmd.indexOf(':') + 1);
         if (plugin.getConfig().getStringList("blockierte-befehle-im-kampf").contains(cmd)) {
             e.setCancelled(true);
-            e.getPlayer().sendMessage(Component.text("Im Kampf gesperrt.", NamedTextColor.RED));
+            e.getPlayer().sendMessage(Msg.p(Component.text("Im Kampf gesperrt.", NamedTextColor.RED)));
         }
     }
 }

@@ -26,6 +26,10 @@ public class Klassen implements Listener {
 
     // Zettel: Rechtsklick -> Zettel weg, man wird zum Charakter
     void paper(Player p, String klasse) {
+        p.getInventory().addItem(zettel(klasse)).values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+    }
+
+    ItemStack zettel(String klasse) {
         ItemStack item = new ItemStack(Material.PAPER);
         var meta = item.getItemMeta();
         meta.displayName(Component.text("Artefakt: " + klasse.toUpperCase(), NamedTextColor.GOLD));
@@ -35,7 +39,7 @@ public class Klassen implements Listener {
         meta.setItemModel(new org.bukkit.NamespacedKey("allay", "artefakt_" + klasse));
         meta.getPersistentDataContainer().set(plugin.gearKey, PersistentDataType.STRING, "zettel:" + klasse);
         item.setItemMeta(meta);
-        p.getInventory().addItem(item).values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+        return item;
     }
 
     int need(boolean ult) {
@@ -48,7 +52,7 @@ public class Klassen implements Listener {
     void revive(Player helper, java.util.UUID victim) {
         if (!plugin.data.getStringList("kills." + helper.getUniqueId()).contains(victim.toString())) return;
         add("revived." + helper.getUniqueId(), victim);
-        helper.sendMessage(Component.text(progress(helper), NamedTextColor.GOLD));
+        helper.sendMessage(Msg.p(Component.text(progress(helper), NamedTextColor.GOLD)));
     }
 
     private void add(String path, java.util.UUID id) {
@@ -91,7 +95,7 @@ public class Klassen implements Listener {
             e.setCancelled(true);
             String neu = id.substring(7);
             if (!plugin.teams.darf(e.getPlayer(), neu)) {
-                e.getPlayer().sendMessage(Component.text("Dieses Artefakt gehört dem Team " + neu.toUpperCase() + ".", NamedTextColor.RED));
+                e.getPlayer().sendMessage(Msg.p(Component.text("Dieses Artefakt gehört dem Team " + neu.toUpperCase() + ".", NamedTextColor.RED)));
                 return;
             }
             e.getItem().setAmount(e.getItem().getAmount() - 1);
@@ -105,7 +109,7 @@ public class Klassen implements Listener {
             Effekte.alle(Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f);
             Effekte.wolke(e.getPlayer().getLocation(), Particle.TOTEM_OF_UNDYING, 100);
             Effekte.ring(e.getPlayer().getLocation(), Particle.END_ROD, 2);
-            e.getPlayer().sendMessage(Component.text("Du bist jetzt: " + neu.toUpperCase(), NamedTextColor.GOLD));
+            e.getPlayer().sendMessage(Msg.p(Component.text("Du bist jetzt: " + neu.toUpperCase(), NamedTextColor.GOLD)));
             return;
         }
         if (id == null || !id.startsWith("klasse:")) return;
@@ -114,24 +118,24 @@ public class Klassen implements Listener {
         String k = id.substring(7);
         // Nur der eigene Kristall funktioniert
         if (!k.equals(plugin.data.getString("klasse." + p.getUniqueId()))) {
-            p.sendMessage("Das ist nicht dein Artefakt.");
+            p.sendMessage(Msg.p("Das ist nicht dein Artefakt."));
             return;
         }
         if (!plugin.teams.darf(p, k)) {
-            p.sendMessage(Component.text("Nur Team " + k.toUpperCase() + " kann das benutzen.", NamedTextColor.RED));
+            p.sendMessage(Msg.p(Component.text("Nur Team " + k.toUpperCase() + " kann das benutzen.", NamedTextColor.RED)));
             return;
         }
         boolean ult = p.isSneaking();
         if (revived(p) < need(ult)) {
-            p.sendMessage(Component.text("Gesperrt! Töte " + need(ult) + " Spieler und belebe sie wieder. "
-                    + progress(p), NamedTextColor.RED));
+            p.sendMessage(Msg.p(Component.text("Gesperrt! Töte " + need(ult) + " Spieler und belebe sie wieder. "
+                    + progress(p), NamedTextColor.RED)));
             return;
         }
         String key = p.getUniqueId() + (ult ? ":u" : ":a");
         long now = System.currentTimeMillis();
         long rest = cooldown.getOrDefault(key, 0L) - now;
         if (rest > 0) {
-            p.sendMessage(Component.text("Noch " + (rest / 1000 + 1) + "s warten.", NamedTextColor.GRAY));
+            p.sendMessage(Msg.p(Component.text("Noch " + (rest / 1000 + 1) + "s warten.", NamedTextColor.GRAY)));
             return;
         }
         cooldown.put(key, now + (ult ? 90_000L : 15_000L));
@@ -169,7 +173,7 @@ public class Klassen implements Listener {
             return;
         }
         if (!(p.getTargetEntity(25) instanceof LivingEntity t)) {
-            p.sendMessage("Kein Ziel.");
+            p.sendMessage(Msg.p("Kein Ziel."));
             cooldown.remove(p.getUniqueId() + ":a");
             return;
         }

@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -25,7 +26,7 @@ public class Tarnung implements Listener {
 
     boolean getarnt(UUID id) { return plugin.data.getBoolean("tarnung." + id); }
 
-    private boolean versteckt(Player p) {
+    boolean versteckt(Player p) {
         return getarnt(p.getUniqueId()) || (plugin.teams.schattenVersteckt() && plugin.teams.darf(p, "schatten"));
     }
 
@@ -75,6 +76,19 @@ public class Tarnung implements Listener {
         return t;
     }
 
+    // Namensschild nach der Einstellung für alle zeigen oder verstecken
+    private void schild(Player p) {
+        if (plugin.getConfig().getBoolean("namensschilder-verstecken", true) || getarnt(p.getUniqueId()))
+            namensTeam().addEntry(p.getName());
+        else namensTeam().removeEntry(p.getName());
+    }
+
+    void namen(boolean verstecken) {
+        plugin.getConfig().set("namensschilder-verstecken", verstecken);
+        plugin.saveConfig();
+        Bukkit.getOnlinePlayers().forEach(this::schild);
+    }
+
     private void anziehen(Player p) {
         namensTeam().addEntry(p.getName());
         String value = plugin.data.getString("tarnskin.value");
@@ -87,7 +101,7 @@ public class Tarnung implements Listener {
     }
 
     private void ausziehen(Player p) {
-        namensTeam().removeEntry(p.getName());
+        schild(p);
         ProfileProperty alt = original.remove(p.getUniqueId());
         if (alt == null) return;
         PlayerProfile profile = p.getPlayerProfile();
@@ -98,17 +112,17 @@ public class Tarnung implements Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (versteckt(p)) e.joinMessage(null);
+        e.joinMessage(versteckt(p) ? null : Msg.p(Msg.name(plugin, p).append(Component.text(" ist da."))));
         Bukkit.getScheduler().runTask(plugin, () -> {
             if (!p.isOnline()) return;
-            if (getarnt(p.getUniqueId())) anziehen(p); else namensTeam().removeEntry(p.getName());
+            if (getarnt(p.getUniqueId())) anziehen(p); else schild(p);
             tick();
         });
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onQuit(PlayerQuitEvent e) {
-        if (versteckt(e.getPlayer())) e.quitMessage(null);
+        e.quitMessage(versteckt(e.getPlayer()) ? null : Msg.p(Msg.name(plugin, e.getPlayer()).append(Component.text(" ist weg."))));
         original.remove(e.getPlayer().getUniqueId());
         ausgeblendet.remove(e.getPlayer().getUniqueId());
     }

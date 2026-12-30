@@ -55,7 +55,7 @@ public class Teams implements TabExecutor {
             }
             Effekte.wolke(p.getLocation(), Particle.TOTEM_OF_UNDYING, 60);
             p.playSound(p, Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
-            p.sendMessage(Component.text("Du bist jetzt im Team " + element.toUpperCase(), NamedTextColor.GOLD));
+            p.sendMessage(Msg.p(Component.text("Du bist jetzt im Team " + element.toUpperCase(), NamedTextColor.GOLD)));
         }
         return ziel.getName() + " ist jetzt im Team " + element + ".";
     }
@@ -115,24 +115,24 @@ public class Teams implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender s, Command c, String label, String[] a) {
-        if (!(s instanceof Player p)) { s.sendMessage("Nur im Spiel."); return true; }
+        if (!(s instanceof Player p)) { s.sendMessage(Msg.p("Nur im Spiel.")); return true; }
         String alt = team(p);
         if (a.length < 2 || !a[0].equalsIgnoreCase("wechseln")) {
-            p.sendMessage("Dein Team: " + (alt == null ? "keins" : alt) + " | /team wechseln <element>");
+            p.sendMessage(Msg.p("Dein Team: " + (alt == null ? "keins" : alt) + " | /team wechseln <element>"));
             return true;
         }
         String neu = a[1].toLowerCase();
         long rest = restMillis("tage-bis-teamwechsel");
-        if (!Klassen.NAMES.contains(neu)) p.sendMessage("Teams: " + String.join(", ", Klassen.NAMES));
-        else if (alt == null) p.sendMessage("Du hast noch kein Team.");
-        else if (alt.equals(neu)) p.sendMessage("Da bist du schon.");
-        else if (plugin.data.getBoolean("gewechselt." + p.getUniqueId())) p.sendMessage("Du hast schon einmal gewechselt.");
-        else if (rest == Long.MAX_VALUE) p.sendMessage("Das Projekt hat noch nicht begonnen.");
-        else if (rest > 0) p.sendMessage("Wechseln geht erst in " + (rest / 86_400_000L) + " Tagen und "
-                + (rest / 3_600_000L % 24) + " Stunden.");
+        if (!Klassen.NAMES.contains(neu)) p.sendMessage(Msg.p("Teams: " + String.join(", ", Klassen.NAMES)));
+        else if (alt == null) p.sendMessage(Msg.p("Du hast noch kein Team."));
+        else if (alt.equals(neu)) p.sendMessage(Msg.p("Da bist du schon."));
+        else if (plugin.data.getBoolean("gewechselt." + p.getUniqueId())) p.sendMessage(Msg.p("Du hast schon einmal gewechselt."));
+        else if (rest == Long.MAX_VALUE) p.sendMessage(Msg.p("Das Projekt hat noch nicht begonnen."));
+        else if (rest > 0) p.sendMessage(Msg.p("Wechseln geht erst in " + (rest / 86_400_000L) + " Tagen und "
+                + (rest / 3_600_000L % 24) + " Stunden."));
         else if (a.length < 3 || !a[2].equalsIgnoreCase("ja"))
-            p.sendMessage("Du kannst nur 1 Mal wechseln! Bestätigen: /team wechseln " + neu + " ja");
-        else if (!luckPerms()) p.sendMessage("LuckPerms fehlt, sag einem Admin Bescheid.");
+            p.sendMessage(Msg.p("Du kannst nur 1 Mal wechseln! Bestätigen: /team wechseln " + neu + " ja"));
+        else if (!luckPerms()) p.sendMessage(Msg.p("LuckPerms fehlt, sag einem Admin Bescheid."));
         else {
             plugin.data.set("gewechselt." + p.getUniqueId(), true);
             setzen(p, neu);
