@@ -1,23 +1,5 @@
-# true, wenn die Spieler das Resourcepack nutzen (zeigt das eigene Allay-Herz)
-resourcepack-herz: true
-combat-sekunden: 15
-blockierte-befehle-im-kampf: [spawn, home, tpa, tpaccept, warp, back, rtp, team]
-dash-cooldown-sekunden: 15
-event-countdown-sekunden: 60
-freischalten-angriff: 2
-freischalten-ultimate: 5
-# Tage nach /allay projektstart
-tage-bis-reveal: 7
-tage-bis-teamwechsel: 7
-# Waffen aus /allay menu (Schaden: 2 = 1 Herz)
-waffen-nur-eigenes-team: true
-waffen-schaden-normal: 6
-waffen-schaden-op: 14
-waffen-cooldown-normal: 12
-waffen-cooldown-op: 60
-namensschilder-verstecken: true
-mace-knall-schaden: 12
-mace-sprung-cooldown: 10
-start-countdown-sekunden: 10
-ruestung-ritual-cooldown: 60
-ruestung-explosion-schaden: 8
+op-waffe-besitzer: ""   # dein Minecraft-Name; leer = jeder
+schwarzes-loch:
+  radius: 32              # Groesser = mehr Zerstoerung, aber mehr Lag
+  bloecke-pro-tick: 60
+  welt-wiederherstellen: true   # false = Zerstoerung bleibt fuer immer

@@ -1,30 +1,12 @@
-name: AllaySMP
+name: Teamler
 version: '1.0'
-main: de.allay.AllayPlugin
-api-version: '26.3'
-softdepend: [LuckPerms]
+main: de.teamler.Teamler
+api-version: '1.21'
 commands:
-  start:
-    description: Projekt starten
-    usage: "/start [position|liste|abbrechen|reset]"
-  team:
-    description: Team anzeigen oder einmal wechseln
-    usage: "/team wechseln <element>"
-  allay:
-    description: Allay SMP Verwaltung
-    usage: "/allay <altar|event|finale|charakter|fortschritt|projektstart|pickaxe|give|revive|status|macereset|menu|team|verstecken|zeigen|skin|woche|vanish|namen|ansage|ritual>"
+  teamler:
+    description: Teamler Menu
+    usage: /teamler menu | stop
+    permission: teamler.use
 permissions:
-  allay.element.blitz:
-    default: false
-  allay.element.feuer:
-    default: false
-  allay.element.eis:
-    default: false
-  allay.element.wind:
-    default: false
-  allay.element.schatten:
-    default: false
-  allay.element.natur:
-    default: false
-  allay.admin:
+  teamler.use:
     default: op
